@@ -30,4 +30,4 @@ python test.py
 
 Open a pull request describing the change and the checks you ran. Python is only needed for automated browser tests.
 
-[MIT license](LICENSE) · Initial version created with ChatGPT.
+
