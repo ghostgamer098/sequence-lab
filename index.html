@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#edf3f3;color:#133343;font:17px/1.55 system-ui;margin:0;padding:6vh 4vw}
+main{margin:auto;max-width:660px}b{font:700 14px monospace;letter-spacing:2px;color:#007367}
+section{background:white;padding:clamp(16px,5vw,36px);border-radius:22px;box-shadow:0 12px 45px #13334310}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-2px;margin:8px 0 20px}h2{margin:0 0 15px;overflow-wrap:anywhere}
+input,button,select{font:inherit;border:1px solid #b5caca;padding:10px;border-radius:10px;max-width:100%;background:white;color:inherit}
+button{background:#00695e;color:white;cursor:pointer;padding-inline:20px}button:hover{background:#13404c}
+p{overflow-wrap:anywhere}small{display:block;margin:18px 0;color:#42636d}input[type=range]{width:100%;accent-color:#007367}
+</style>
+<title>Sequence Lab</title><main><b>M1101 / ANALYSIS</b><h1>Sequence Lab</h1><section>
+<select aria-label="Sequence"><option>n / (n + 2) → 1</option><option>1 / n → 0</option><option>(−1)ⁿ / n → 0</option></select>
+<p><label>ε = <strong></strong><input type=range min=1 max=50 value=10></label></p>
+<svg viewBox="0 0 520 175" role=img aria-label="Absolute error by index. Green dots lie below epsilon." style="width:100%"></svg>
+<small>Absolute error |uₙ − L| versus n. The shaded area lies below ε.</small>
+<h2 role=status></h2><div id=proof></div><p id=check></p></section>
+<small>We use n ≥ N, starting at n = 1. Equality with ε fails the strict inequality.</small></main>
+<script>
+const select=document.querySelector('select'), slider=document.querySelector('input')
+function draw(){
+  const k=Number(slider.value), first=select.selectedIndex===0
+  // Compare integer products to avoid rounding at the boundary.
+  const a=first?2:1, b=first?2:0
+  const N=Math.floor(100*a/k)-b+1
+  const error=n=>a/(n+b)
+  document.querySelector('strong').textContent=(k/100).toFixed(2)
+  document.querySelector('[role=status]').textContent='Smallest N = '+N
+  document.querySelector('#proof').textContent=(first?'2 / (n + 2) < ε gives n > 2/ε − 2. ':'1 / n < ε gives n > 1/ε. ')+'Choose the first integer strictly above that bound. The error decreases from there.'
+  document.querySelector('#check').textContent='Error at n = '+(N-1)+' is '+error(N-1).toFixed(6)+'. At n = '+N+' it drops to '+error(N).toFixed(6)+'.'
+  const start=Math.max(1,N-8), y=v=>145-125*v/error(start), line=y(k/100)
+  let svg='<rect x="0" width="520" y="'+line+'" height="'+(145-line)+'" fill="#dcf6ea"/><path d="M0 '+line+'h520" stroke="#007367" stroke-dasharray="5 4"/>'
+  for(let i=0;i<13;i++){
+    const n=i+start,x=20+i*40
+    svg+='<circle cx="'+x+'" cy="'+y(error(n))+'" r="'+(n===N?7:4)+'" fill="'+(n<N?'#bc5226':'#007367')+'"><title>'+n+' • '+error(n)+'</title></circle><text x="'+x+'" y="166" text-anchor="middle" font-size="14">'+n+'</text>'
+  }
+  document.querySelector('svg').innerHTML=svg
+}
+slider.oninput=select.onchange=draw
+draw()
+</script></html>
